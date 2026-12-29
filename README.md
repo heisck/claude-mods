@@ -82,3 +82,7 @@ claude plugin test idle-compact
 ```
 
 The tests use a simulated clock, so they do not wait 30 minutes. They are written for the default values above.
+
+## License
+
+[MIT](LICENSE)
