@@ -1,0 +1,12 @@
+{
+  "name": "claude-mods",
+  "description": "Mods for Claude Code",
+  "owner": { "name": "heisck" },
+  "plugins": [
+    {
+      "name": "idle-compact",
+      "source": "./idle-compact",
+      "description": "Compacts a conversation after 30 idle minutes so it is small when you come back"
+    }
+  ]
+}
