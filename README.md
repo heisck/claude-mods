@@ -22,7 +22,7 @@ Or from a shell:
 claude plugin install idle-compact --marketplace heisck/claude-mods
 ```
 
-In the desktop app, where `/plugin` does not run: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `heisck/claude-mods`, then **Add plugin**.
+For the desktop app, install it with the shell command above, then start a new local session in the Code tab: a plugin installed at the user scope is for local sessions. Cloud sessions do not see plugins installed on your computer.
 
 ### Uninstall
 
