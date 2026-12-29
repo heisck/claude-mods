@@ -11,13 +11,13 @@ async function compact($: any): Promise<boolean> {
     if ((context.tokens ?? 0) < MIN_TOKENS) return false
     const { skip } = await $.session.compact()
     if (skip) {
-      await $.ui.log(`idle-compact: skipped: ${skip}`)
+      await $.ui.log(`skipped: ${skip}`)
       return false
     }
-    await $.ui.log(`idle-compact: compacted after ${IDLE_MINUTES} idle minutes (was ${Math.round(context.tokens / 1000)}k tokens)`)
+    await $.ui.log(`compacted after ${IDLE_MINUTES} idle minutes (was ${Math.round(context.tokens / 1000)}k tokens)`)
     return true
   } catch (error) {
-    await $.ui.log(`idle-compact: failed: ${error}`)
+    await $.ui.log(`failed: ${error}`)
     return false
   }
 }
