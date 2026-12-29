@@ -1,1 +1,1 @@
-{ "name": "idle-compact", "version": "0.1.0", "author": { "name": "heisck" }, "license": "MIT", "description": "Compacts a conversation after 30 idle minutes so it is small when you come back" }
+{ "name": "idle-compact", "version": "0.1.1", "author": { "name": "heisck" }, "license": "MIT", "description": "Compacts a conversation after 30 idle minutes so it is small when you come back" }
