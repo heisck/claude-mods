@@ -5,6 +5,7 @@ Mods for [Claude Code](https://claude.com/claude-code).
 | Mod | What it does |
 | --- | --- |
 | [`idle-compact`](idle-compact) | Compacts a conversation after 30 idle minutes, so it is small when you come back |
+| [`handoff`](handoff) | Replaces compaction with a handoff the same model writes, then carries on in the same window |
 
 ## Install
 
@@ -12,14 +13,16 @@ At the prompt of a Claude Code terminal session:
 
 ```
 /plugin install idle-compact --marketplace heisck/claude-mods
+/plugin install handoff --marketplace heisck/claude-mods
 ```
 
-Answer `y` to add the marketplace, then choose a scope (the user scope, listed first, loads the mod in every session).
+Install one or both. Answer `y` to add the marketplace, then choose a scope (the user scope, listed first, loads the mod in every session).
 
 Or from a shell:
 
 ```bash
 claude plugin install idle-compact --marketplace heisck/claude-mods
+claude plugin install handoff --marketplace heisck/claude-mods
 ```
 
 For the desktop app, install it with the shell command above, then start a new local session in the Code tab: a plugin installed at the user scope is for local sessions. Cloud sessions do not see plugins installed on your computer.
@@ -28,6 +31,7 @@ For the desktop app, install it with the shell command above, then start a new l
 
 ```bash
 claude plugin uninstall idle-compact@claude-mods
+claude plugin uninstall handoff@claude-mods
 ```
 
 ### Requirements
@@ -74,14 +78,40 @@ claude --plugin-dir claude-mods/idle-compact
 
 Uninstall the installed copy first, so the mod is not loaded twice.
 
+## handoff
+
+Claude Code's compaction keeps a summary plus the last few messages, which are often raw tool output. This mod has the same model write a handoff instead, then the conversation carries on from it in the same window. There is nothing to copy or paste.
+
+The handoff has six parts: what the user wants (without filler), what is done, what is happening right now, what comes next, heads-ups (things that look one way but are another, and what already failed), and where to look. It ends with the path of the full history, so the model can search for a missing detail.
+
+How it behaves:
+
+- It runs wherever the main conversation would be compacted: automatically at your auto-compact window, on `/compact`, and when `idle-compact` runs. It does not change when that happens.
+- In the middle of a task, the model carries on with the task afterwards.
+- A message you have just sent is kept word for word.
+- Text after `/compact` is passed on, such as `/compact keep the login bug details`.
+- If the handoff fails or comes back incomplete, it is tried once more, and then normal compaction runs.
+- Subagents keep normal compaction.
+
+Worth knowing before you install it:
+
+- A handoff can still miss a detail, like any summary.
+- Writing it is a model request, which counts against your usage. It reads the conversation from the prompt cache. In one test, a 99k-token Opus 5.6 conversation came back at about 20k tokens, and the handoff took 26 seconds.
+- It is written at the moment it is needed, not ahead of time, so there is a short pause.
+- In a session you have just reopened, before its first reply, normal compaction runs instead.
+
+On Linux, `journalctl -t handoff` shows each handoff, its size and any failure.
+
 ## Development
 
 ```bash
 claude plugin validate idle-compact
 claude plugin test idle-compact
+claude plugin validate handoff
+claude plugin test handoff
 ```
 
-The tests use a simulated clock, so they do not wait 30 minutes. They are written for the default values above.
+The `idle-compact` tests use a simulated clock, so they do not wait 30 minutes. They are written for the default values above.
 
 ## License
 

@@ -7,6 +7,11 @@
       "name": "idle-compact",
       "source": "./idle-compact",
       "description": "Compacts a conversation after 30 idle minutes so it is small when you come back"
+    },
+    {
+      "name": "handoff",
+      "source": "./handoff",
+      "description": "Replaces compaction with a handoff the same model writes, then carries on in the same window"
     }
   ]
 }

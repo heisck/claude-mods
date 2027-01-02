@@ -1,0 +1,1 @@
+{ "name": "handoff", "version": "0.1.0", "description": "Replaces compaction with a handoff the same model writes, then carries on in the same window" }
