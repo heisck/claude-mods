@@ -6,6 +6,7 @@ Mods for [Claude Code](https://claude.com/claude-code).
 | --- | --- |
 | [`idle-compact`](idle-compact) | Compacts a conversation after 30 idle minutes, so it is small when you come back |
 | [`handoff`](handoff) | Replaces compaction with a handoff the same model writes, then carries on in the same window |
+| [`trim-output`](trim-output) | Hides the middle of long command output and keeps the full text in a file the model can search |
 
 ## Install
 
@@ -14,15 +15,17 @@ At the prompt of a Claude Code terminal session:
 ```
 /plugin install idle-compact --marketplace heisck/claude-mods
 /plugin install handoff --marketplace heisck/claude-mods
+/plugin install trim-output --marketplace heisck/claude-mods
 ```
 
-Install one or both. Answer `y` to add the marketplace, then choose a scope (the user scope, listed first, loads the mod in every session).
+Install any of them. Answer `y` to add the marketplace, then choose a scope (the user scope, listed first, loads the mod in every session).
 
 Or from a shell:
 
 ```bash
 claude plugin install idle-compact --marketplace heisck/claude-mods
 claude plugin install handoff --marketplace heisck/claude-mods
+claude plugin install trim-output --marketplace heisck/claude-mods
 ```
 
 For the desktop app, install it with the shell command above, then start a new local session in the Code tab: a plugin installed at the user scope is for local sessions. Cloud sessions do not see plugins installed on your computer.
@@ -32,6 +35,7 @@ For the desktop app, install it with the shell command above, then start a new l
 ```bash
 claude plugin uninstall idle-compact@claude-mods
 claude plugin uninstall handoff@claude-mods
+claude plugin uninstall trim-output@claude-mods
 ```
 
 ### Requirements
@@ -102,6 +106,31 @@ Worth knowing before you install it:
 
 On Linux, `journalctl -t handoff` shows each handoff, its size and any failure.
 
+## trim-output
+
+Everything a command prints stays in the conversation and is read again at every step. When a test run, a build or a script prints more than 8,000 characters, this mod saves the whole output to a file and shows the model:
+
+- the first 1,500 characters
+- up to 20 lines from the hidden part that mention an error
+- the last 3,000 characters
+- the path of the full output, to search or read when more is needed
+
+What it leaves alone:
+
+- Commands whose last step reads or filters, such as `cat`, `sed`, `grep`, `git diff` or `npm test | tail -50`. There the model chose that text.
+- Failed commands, background commands, and output that Claude Code has already saved to a file itself.
+- Everything, if the file cannot be written.
+
+It also helps you keep conversations short. Past 150,000 tokens, and again every 75,000, it tells the model the size of the conversation, so the model can suggest `/clear` when you change subject or `/compact` when a piece of work is done. It never runs either one.
+
+Worth knowing before you install it:
+
+- It shortens what you see in the transcript too.
+- The saving depends on your work. Over 3,300 real outputs of 8,000 to 31,000 characters, it hid about 2% of the text, because most of them came from reading files.
+- The files sit next to the session's transcript, in its `tool-results` folder.
+
+The sizes are at the top of [`trim-output/hooks/register.ts`](trim-output/hooks/register.ts).
+
 ## Development
 
 ```bash
@@ -109,6 +138,8 @@ claude plugin validate idle-compact
 claude plugin test idle-compact
 claude plugin validate handoff
 claude plugin test handoff
+claude plugin validate trim-output
+claude plugin test trim-output
 ```
 
 The `idle-compact` tests use a simulated clock, so they do not wait 30 minutes. They are written for the default values above.

@@ -1,0 +1,1 @@
+{ "name": "trim-output", "version": "0.1.0", "author": { "name": "heisck" }, "license": "MIT", "description": "Hides the middle of long command output: the model sees the start, the error lines and the end, and the full text stays in a file it can search" }

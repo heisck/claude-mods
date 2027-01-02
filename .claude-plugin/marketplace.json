@@ -12,6 +12,11 @@
       "name": "handoff",
       "source": "./handoff",
       "description": "Replaces compaction with a handoff the same model writes, then carries on in the same window"
+    },
+    {
+      "name": "trim-output",
+      "source": "./trim-output",
+      "description": "Hides the middle of long command output and keeps the full text in a file the model can search"
     }
   ]
 }
